@@ -1,0 +1,13 @@
+**
+!go.mod
+!go.sum
+!*.go
+!bun.lock
+!LICENSE*
+!package.json
+!index.html
+!tsconfig*.json
+!vite.config.ts
+!public/
+!src/
+src/assets/

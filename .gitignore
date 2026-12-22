@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+*.exe
+sht-board
+.env
+.env.*
+!.env.example
+deploy/frpc.toml
+*.pem
+*.key
+*.tar.gz

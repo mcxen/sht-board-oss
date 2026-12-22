@@ -1,0 +1,18 @@
+# 只暴露前端 6969，接口走同源 /api
+serverAddr = "YOUR_FRP_SERVER"
+serverPort = 7000
+
+[[proxies]]
+name = "sht-board"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 6969
+remotePort = 6969
+
+# 若用 HTTP 域名，改成下面这段并注释掉上面的 tcp：
+# [[proxies]]
+# name = "sht-board-http"
+# type = "http"
+# localIP = "127.0.0.1"
+# localPort = 6969
+# customDomains = ["sht.example.com"]

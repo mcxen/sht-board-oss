@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@custom-variant light (&:where(.light, .light *));
+
+@theme {
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --color-background: #090a0f;
+  --color-surface: #11131a;
+  --color-card: #13151e;
+  --color-panel: #11141f;
+  --color-foreground: #f5f6fa;
+  --color-muted: #1a1d27;
+  --color-muted-fg: #9499ad;
+  --color-border: #242836;
+  --color-accent: #38bdf8;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+  }
+
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (hover: hover) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .poster-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (min-width: 960px) {
+  .poster-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+@media (min-width: 1280px) {
+  .poster-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+@media (min-width: 1580px) {
+  .poster-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.masonry {
+  column-count: 2;
+  column-gap: 10px;
+}
+@media (min-width: 640px) {
+  .masonry {
+    column-count: 3;
+    column-gap: 14px;
+  }
+}
+@media (min-width: 1024px) {
+  .masonry {
+    column-count: 4;
+    column-gap: 16px;
+  }
+}
+@media (min-width: 1440px) {
+  .masonry {
+    column-count: 5;
+    column-gap: 18px;
+  }
+}
+
+.masonry-item {
+  break-inside: avoid;
+  margin-bottom: 10px;
+}
+@media (min-width: 640px) {
+  .masonry-item {
+    margin-bottom: 14px;
+  }
+}
+@media (min-width: 1024px) {
+  .masonry-item {
+    margin-bottom: 16px;
+  }
+}
+@media (min-width: 1440px) {
+  .masonry-item {
+    margin-bottom: 18px;
+  }
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 136px;
+}
+
+.cv-poster {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+
+html.light {
+  color-scheme: light;
+  --color-background: #f3f5f9;
+  --color-surface: #ffffff;
+  --color-card: #ffffff;
+  --color-panel: #ffffff;
+  --color-foreground: #0f172a;
+  --color-muted: #e6ebf2;
+  --color-muted-fg: #526075;
+  --color-border: #d5dce6;
+  --color-accent: #0284c7;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.16);
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.28);
+}
+
+html.light .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.04) 0%,
+    rgba(15, 23, 42, 0.09) 50%,
+    rgba(15, 23, 42, 0.04) 100%
+  );
+  background-size: 200% 100%;
+}
+
+html.light .lightbox-dark,
+html.light .lightbox-dark * {
+  color-scheme: dark;
+}

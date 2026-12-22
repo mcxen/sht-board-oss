@@ -1,0 +1,21 @@
+services:
+  board:
+    build: .
+    image: ghcr.io/mcxen/sht-board-oss:1.0.0
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:${SHT_PORT:-6970}:6970"
+    environment:
+      SHT_CLASH_TOKEN: "${SHT_CLASH_TOKEN:-}"
+      SHT_URL: "${SHT_URL:-}"
+      SHT_FID: "${SHT_FID:-}"
+      SHT_SP_URL: "${SHT_SP_URL:-}"
+      SHT_SP_BOARDS: "${SHT_SP_BOARDS:-}"
+      SHT_IMAGE_MIRROR: "${SHT_IMAGE_MIRROR:-}"
+      TZ: "${TZ:-Asia/Shanghai}"
+    volumes:
+      - board-data:/app/data
+
+volumes:
+  board-data:

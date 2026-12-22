@@ -1,0 +1,95 @@
+name: Docker release
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and run smoke checks
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          tag="${IMAGE}:${GITHUB_REF_NAME#v}-${ARCH}"
+          docker compose config --quiet
+          docker build --pull --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$tag" .
+          docker run -d --name board -p 127.0.0.1:6970:6970 "$tag"
+          trap 'docker logs board; docker rm -f board' EXIT
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:6970/api/status | jq -e '.proxy | contains("Mihomo")'
+          curl -fsS http://127.0.0.1:6970/ | grep -q 'SHT Board'
+          token=$(docker exec board cat /app/data/clash/admin-token)
+          echo "::add-mask::$token"
+          curl -fsS -H "Authorization: Bearer $token" http://127.0.0.1:6970/api/clash | jq -e '.selected == "REJECT"'
+          curl -fsS -H "Authorization: Bearer $token" --json '{"action":"select","name":"DIRECT"}' http://127.0.0.1:6970/api/clash | jq -e '.selected == "DIRECT"'
+          docker restart board
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 -H "Authorization: Bearer $token" http://127.0.0.1:6970/api/clash | jq -e '.selected == "DIRECT"'
+      - name: Push architecture image and export archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="${IMAGE}:${GITHUB_REF_NAME#v}-${ARCH}"
+          docker push "$tag"
+          docker tag "$tag" "${IMAGE}:${GITHUB_REF_NAME#v}"
+          docker save "${IMAGE}:${GITHUB_REF_NAME#v}" | gzip -1 > "sht-board-${GITHUB_REF_NAME}-linux-${ARCH}.tar.gz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docker-${{ matrix.arch }}
+          path: sht-board-*.tar.gz
+          compression-level: 0
+          retention-days: 2
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: docker-*
+          merge-multiple: true
+          path: release
+      - name: Publish multi-architecture image and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="${IMAGE}:${GITHUB_REF_NAME#v}"
+          docker buildx imagetools create -t "$tag" -t "$IMAGE:latest" "$tag-amd64" "$tag-arm64"
+          docker buildx imagetools inspect "$tag"
+          cp compose.yaml release/
+          (cd release && sha256sum *.tar.gz compose.yaml > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "SHT Board $GITHUB_REF_NAME" \
+            --notes "Docker image: \`$tag\` (linux/amd64, linux/arm64). Offline install: download the matching archive and compose.yaml, verify SHA256SUMS, then run \`docker load -i <archive>\` and \`docker compose up -d --no-build --pull never\`. See README for proxy setup and source configuration." \
+            release/*
